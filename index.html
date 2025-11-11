@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>/// SIGNAL ORIGIN: UNKNOWN ///</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  html,body{
+    margin:0;padding:0;height:100%;background:#000;
+    font-family:"Consolas","Courier New",monospace;
+    color:#cfc5ff;overflow:hidden;letter-spacing:.05em;
+  }
+  canvas, .overlay{position:fixed;inset:0;z-index:1;}
+  .overlay{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;}
+  .static-layer{
+    position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg,rgba(255,255,255,.06)0 1px,rgba(0,0,0,0)1px 3px),
+      repeating-linear-gradient(90deg,rgba(255,0,255,.02)0 1px,rgba(0,0,0,0)1px 2px);
+    animation:shake 0.2s infinite steps(2);
+    mix-blend-mode:screen;opacity:.75;
+  }
+  @keyframes shake{
+    0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(0,0)}
+  }
+  .overlay::before{
+    content:"";
+    position:absolute;inset:0;z-index:-1;
+    background:radial-gradient(circle at 50% 10%,rgba(85,0,128,.15),transparent 70%),
+               repeating-linear-gradient(0deg,rgba(0,0,0,.2)0 3px,rgba(0,0,0,0)3px 6px);
+    mix-blend-mode:multiply;pointer-events:none;
+  }
+  .text{
+    font-size:16px;line-height:1.6;width:min(90%,800px);
+    text-shadow:0 0 8px rgba(170,120,255,.35);
+    filter:blur(.2px) contrast(1.1);
+    animation:glitch 6s infinite;
+  }
+  @keyframes glitch{
+    0%,100%{opacity:1;transform:none;}
+    2%{opacity:.8;transform:translateX(1px);}
+    3%{opacity:1;transform:none;}
+    55%{opacity:1;}
+    56%{opacity:.5;transform:translateX(-1px);}
+    57%{opacity:1;}
+  }
+  .cursor{display:inline-block;width:8px;background:#fff;animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0}}
+  .vcr{
+    position:fixed;bottom:20px;left:20px;font-size:12px;color:#8b7bd1;opacity:.5;
+    text-transform:uppercase;letter-spacing:.2em;
+  }
+  .desync{
+    position:fixed;top:-40px;left:0;width:100%;height:40px;
+    background:linear-gradient(to bottom,rgba(255,255,255,.1),transparent);
+    mix-blend-mode:screen;animation:bar 3s infinite linear;
+  }
+  @keyframes bar{0%{transform:translateY(0)}100%{transform:translateY(120vh)}}
+  .burn{
+    position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%,rgba(180,50,255,.03),transparent 70%);
+    mix-blend-mode:screen;
+  }
+</style>
+</head>
+<body>
+<canvas id="noise"></canvas>
+<div class="static-layer"></div>
+<div class="desync"></div>
+<div class="burn"></div>
+
+<div class="overlay">
+  <div id="log" class="text"></div>
+</div>
+
+<div class="vcr">RECORDING • SIGNAL UNSTABLE • CH-07</div>
+
+<script>
+/* optional: background white-noise generator */
+const c=document.getElementById("noise");
+const x=c.getContext("2d");
+function resize(){c.width=innerWidth;c.height=innerHeight;}
+window.addEventListener("resize",resize);resize();
+function loop(){
+  const img=x.createImageData(c.width,c.height);
+  for(let i=0;i<img.data.length;i+=4){
+    const n=Math.random()*255;
+    img.data[i]=n;img.data[i+1]=n;img.data[i+2]=n;img.data[i+3]=Math.random()<.5?40:60;
+  }
+  x.putImageData(img,0,0);
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* transmission text */
+const lines=[
+  "[…static…]",
+  "Do you read me?",
+  "…this relay shouldn’t still exist.",
+  "If you can hear this, stay where the light feels wrong.",
+  "Something is gathering near the crystal gates.",
+  "I saw what you did on that boat.",
+  "What one of you endured.",
+  "Her light is not a mercy.",
+  "Sharn is not a safe place,",
+  "Ebberon is not a safe place.",
+  "When you stand before her, remember: not every voice that calls from the light is holy.",
+  "If you follow the hum, you’ll find me at its center.",
+  "Until then… keep your distance.",
+  "Please.",
+  "",
+  "- End fragment."
+];
+const log=document.getElementById("log");
+let i=0;
+function typeLine(txt,cb){
+  const line=document.createElement("div");
+  log.appendChild(line);
+  let j=0;
+  const cursor=document.createElement("span");
+  cursor.className="cursor";
+  line.appendChild(cursor);
+  const interval=setInterval(()=>{
+    if(j<txt.length){
+      cursor.insertAdjacentText("beforebegin",txt[j]);
+      j++;
+    }else{
+      clearInterval(interval);
+      cursor.remove();
+      if(cb)setTimeout(cb,500+Math.random()*300);
+    }
+  },55+Math.random()*70);
+}
+function next(){
+  if(i>=lines.length)return;
+  typeLine(lines[i++],next);
+}
+setTimeout(next,1000);
+</script>
+</body>
+</html>
